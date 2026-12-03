@@ -1,5 +1,6 @@
 // Executable scenarios for features/effects.feature: each effect does what its name and knobs
 // advertise, measured from audio.
+#include "../src/params.hpp"
 #include "../src/dsp/fx/echoes.hpp"
 #include "../src/dsp/fx/master.hpp"
 #include "../src/dsp/fx/pedals.hpp"
@@ -306,6 +307,25 @@ SCENARIO(tape_machine_limits_bandwidth_and_generations_dull_the_sound) {
   for (size_t i = 0; i < tone.size(); ++i) { const float y = clean.process(tone[i], 0.0, 0.0, 0.0, 0.0, 20000.0, 0); if (i > 4000) close = close && std::abs(y - tone[i]) < 0.03f; }
   THEN("the tone passes nearly unchanged (only the gentle head loss and DC blocker remain)");
   CHECK(close, "near bypass");
+}
+
+SCENARIO(tape_bandwidth_closes_down_to_a_dark_300_hz_top) {
+  GIVEN("the Bandwidth parameter as advertised, and the master tape machine on white noise");
+  const auto& info = fuzzboi::params::kSpecs[fuzzboi::params::kMachineBandwidth];
+  THEN("the range reaches down to 300 Hz, so a muffled, flatwound-style bass can be made on the master tape");
+  CHECK(info.min <= 300.0, spec::fmt("Bandwidth floor is %.0f Hz", info.min));
+  WHEN("the bandwidth is 300 Hz");
+  Rng rng(11);
+  std::vector<float> in(48000);
+  for (auto& x : in) x = rng.bipolar() * 0.3f;
+  TapeMachine machine; machine.prepare(kRate);
+  std::vector<float> out(in.size());
+  for (size_t i = 0; i < in.size(); ++i) out[i] = machine.process(in[i], 0.0, 0.0, 0.0, 0.0, 300.0, 0);
+  THEN("energy above 1 kHz falls by more than 15 dB against the input and the output stays finite");
+  const double in_high = measure::band_fraction(Span(in, 8000), kRate, 1000.0, 20000.0);
+  const double out_high = measure::band_fraction(Span(out, 8000), kRate, 1000.0, 20000.0);
+  CHECK(out_high < 0.0316 * in_high, spec::fmt("share above 1 kHz %.4f -> %.4f", in_high, out_high));
+  CHECK(finite(out), "finite");
 }
 
 SCENARIO(chorus_shimmers_the_pitch_and_widens_the_image) {

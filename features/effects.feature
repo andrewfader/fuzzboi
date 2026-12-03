@@ -98,6 +98,13 @@ Feature: Each effect does what its name and knobs advertise
     When everything is at zero and a 1 kHz tone goes through
     Then the tone passes nearly unchanged (only the gentle head loss and DC blocker remain)
 
+  # tape_bandwidth_closes_down_to_a_dark_300_hz_top
+  Scenario: The tape bandwidth closes down to a dark 300 Hz top
+    Given the Bandwidth parameter as advertised, and the master tape machine on white noise
+    Then the range reaches down to 300 Hz
+    When the bandwidth is 300 Hz
+    Then energy above 1 kHz falls by more than 15 dB against the input and the output stays finite
+
   # chorus_shimmers_the_pitch_and_widens_the_image
   Scenario: The Juno chorus shimmers the pitch and widens the image
     Given a Juno I chorus at 0.5 Hz, full depth and mix, on a 440 Hz tone

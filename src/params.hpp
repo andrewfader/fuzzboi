@@ -291,7 +291,7 @@ constexpr std::array<ParamSpec, kParamCount> kSpecs{{
     {"Machine wow", "Master tape", 0, 1, 0, false, Unit::Percent, nullptr},
     {"Machine flutter", "Master tape", 0, 1, 0, false, Unit::Percent, nullptr},
     {"Machine hiss", "Master tape", 0, 1, 0, false, Unit::Percent, nullptr},
-    {"Bandwidth", "Master tape", 2000, 20000, 20000, false, Unit::Hz, nullptr},
+    {"Bandwidth", "Master tape", 200, 20000, 20000, false, Unit::Hz, nullptr},
     {"Generations", "Master tape", 0, 6, 0, true, Unit::Count, nullptr},
     {"Lo-fi bits", "Master tape/Lo-fi", 4, 16, 16, true, Unit::Count, nullptr},
     {"Lo-fi rate", "Master tape/Lo-fi", 2000, 48000, 48000, false, Unit::Hz, nullptr},
